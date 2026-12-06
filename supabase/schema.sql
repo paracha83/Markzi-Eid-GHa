@@ -240,7 +240,7 @@ begin
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1), 'Staff Member'),
-    coalesce((new.raw_user_meta_data->>'role')::app_role, 'teacher'),
+    'teacher',
     true
   )
   on conflict (id) do nothing;
