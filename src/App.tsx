@@ -14,6 +14,7 @@ import { ROUTE_ROLES } from './hooks/useRole';
 const WelcomePage = lazy(() => import('./pages/WelcomePage').then((m) => ({ default: m.WelcomePage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
 const StudentsListPage = lazy(() => import('./pages/StudentsListPage').then((m) => ({ default: m.StudentsListPage })));
 const StudentFormPage = lazy(() => import('./pages/StudentFormPage').then((m) => ({ default: m.StudentFormPage })));
 const StudentProfilePage = lazy(() => import('./pages/StudentProfilePage').then((m) => ({ default: m.StudentProfilePage })));
@@ -70,6 +71,15 @@ export default function App() {
                 <Route path="/" element={<RootRedirect />} />
                 <Route path="/welcome" element={<WelcomePage />} />
                 <Route path="/login" element={<LoginPage />} />
+
+                <Route
+                  path="/admin"
+                  element={
+                    <RoleGuard allowedRoles={ROUTE_ROLES['/admin']}>
+                      <AdminDashboardPage />
+                    </RoleGuard>
+                  }
+                />
 
                 <Route
                   path="/dashboard"
