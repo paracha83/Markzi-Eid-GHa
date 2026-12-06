@@ -3,6 +3,7 @@ import { useAuth } from './useAuth';
 import { canManageTimetableForRole } from '../utils/roleScope';
 
 export const ROUTE_ROLES: Record<string, AppRole[]> = {
+  '/admin': ['admin'],
   '/dashboard': ['admin', 'teacher', 'accountant'],
   '/students': ['admin', 'teacher', 'accountant'],
   '/students/new': ['admin'],
