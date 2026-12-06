@@ -412,21 +412,33 @@ create policy "settings_admin_all" on public.madrasa_settings for all to authent
 
 -- teachers
 create policy "teachers_select" on public.teachers for select to authenticated
-  using (public.current_user_role() is not null);
+  using (
+    public.current_user_role() = 'admin'
+    or (public.current_user_role() = 'teacher' and profile_id = auth.uid())
+  );
 create policy "teachers_admin_all" on public.teachers for all to authenticated
   using (public.current_user_role() = 'admin')
   with check (public.current_user_role() = 'admin');
 
 -- classes
 create policy "classes_select" on public.classes for select to authenticated
-  using (public.current_user_role() is not null);
+  using (
+    public.current_user_role() in ('admin', 'accountant')
+    or (public.current_user_role() = 'teacher' and id in (select public.teacher_class_ids()))
+  );
 create policy "classes_admin_all" on public.classes for all to authenticated
   using (public.current_user_role() = 'admin')
   with check (public.current_user_role() = 'admin');
 
 -- students
 create policy "students_select" on public.students for select to authenticated
-  using (public.current_user_role() is not null);
+  using (
+    public.current_user_role() in ('admin', 'accountant')
+    or (
+      public.current_user_role() = 'teacher'
+      and class_id in (select public.teacher_class_ids())
+    )
+  );
 create policy "students_admin_all" on public.students for all to authenticated
   using (public.current_user_role() = 'admin')
   with check (public.current_user_role() = 'admin');
@@ -472,7 +484,18 @@ create policy "attendance_teacher_update" on public.attendance for update to aut
 
 -- teacher_attendance
 create policy "teacher_attendance_select" on public.teacher_attendance for select to authenticated
-  using (public.current_user_role() in ('admin', 'teacher'));
+  using (
+    public.current_user_role() = 'admin'
+    or (
+      public.current_user_role() = 'teacher'
+      and exists (
+        select 1 from public.teachers t
+        where t.id = teacher_attendance.teacher_id
+          and t.profile_id = auth.uid()
+          and t.is_active = true
+      )
+    )
+  );
 create policy "teacher_attendance_admin_all" on public.teacher_attendance for all to authenticated
   using (public.current_user_role() = 'admin')
   with check (public.current_user_role() = 'admin');
@@ -551,7 +574,13 @@ create policy "exam_results_teacher_all" on public.exam_results for all to authe
 
 -- timetable_entries
 create policy "timetable_select" on public.timetable_entries for select to authenticated
-  using (public.current_user_role() in ('admin', 'teacher'));
+  using (
+    public.current_user_role() = 'admin'
+    or (
+      public.current_user_role() = 'teacher'
+      and class_id in (select public.teacher_class_ids())
+    )
+  );
 create policy "timetable_admin_all" on public.timetable_entries for all to authenticated
   using (public.current_user_role() = 'admin')
   with check (public.current_user_role() = 'admin');
@@ -611,7 +640,20 @@ values
 on conflict (id) do nothing;
 
 create policy "student_photos_select" on storage.objects for select to authenticated
-  using (bucket_id = 'student-photos' and public.current_user_role() is not null);
+  using (
+    bucket_id = 'student-photos'
+    and (
+      public.current_user_role() in ('admin', 'accountant')
+      or (
+        public.current_user_role() = 'teacher'
+        and exists (
+          select 1 from public.students s
+          where s.id::text = (storage.foldername(name))[1]
+            and s.class_id in (select public.teacher_class_ids())
+        )
+      )
+    )
+  );
 create policy "student_photos_admin_write" on storage.objects for all to authenticated
   using (bucket_id = 'student-photos' and public.current_user_role() = 'admin')
   with check (bucket_id = 'student-photos' and public.current_user_role() = 'admin');
