@@ -29,7 +29,14 @@ Never place a Supabase `service_role` key or secret key in the frontend.
    ```sql
    update public.profiles set role = 'admin', is_active = true where id = '<AUTH_USER_UUID>';
    ```
-4. (Optional) Deploy an `invite-user` Supabase Edge Function using `SUPABASE_SERVICE_ROLE_KEY` server-side so Admins can send email invites directly from Settings > Users & Roles.
+4. If this is an **existing** Supabase project, run `supabase/migrations/202612060001_prevent_self_role_escalation.sql` in the SQL Editor. This replaces the signup trigger so a new user cannot choose their own role through signup metadata.
+5. Deploy the staff invitation Edge Function (required for Settings > Users & Roles > Invite User):
+   ```bash
+   supabase login
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase functions deploy invite-user
+   ```
+   The function verifies the caller's active Admin profile before using the server-side service role key. Keep `SUPABASE_SERVICE_ROLE_KEY` on the Supabase server only; never add it to Cloudflare or any `VITE_*` variable.
 
 ## Local Development & Verification
 
