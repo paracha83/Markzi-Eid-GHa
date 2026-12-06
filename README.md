@@ -29,7 +29,9 @@ Never place a Supabase `service_role` key or secret key in the frontend.
    ```sql
    update public.profiles set role = 'admin', is_active = true where id = '<AUTH_USER_UUID>';
    ```
-4. If this is an **existing** Supabase project, run `supabase/migrations/202612060001_prevent_self_role_escalation.sql` in the SQL Editor. This replaces the signup trigger so a new user cannot choose their own role through signup metadata.
+4. If this is an **existing** Supabase project, run both migration files in the SQL Editor, in filename order:
+   - `supabase/migrations/202612060001_prevent_self_role_escalation.sql` — prevents a new user from choosing their own role through signup metadata.
+   - `supabase/migrations/202612060002_teacher_rls_scope.sql` — restricts teachers to their assigned classes, students, timetable, attendance, and student photos.
 5. Deploy the staff invitation Edge Function (required for Settings > Users & Roles > Invite User):
    ```bash
    supabase login
