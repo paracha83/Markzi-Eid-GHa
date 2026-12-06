@@ -14,6 +14,7 @@ export interface NavItemConfig {
 }
 
 export const ALL_NAV_ITEMS: NavItemConfig[] = [
+  { to: '/admin', label: 'Admin Panel', icon: 'admin_panel_settings', roles: ['admin'] },
   { to: '/dashboard', label: 'Dashboard', icon: 'home', roles: ['admin', 'teacher', 'accountant'] },
   { to: '/attendance', label: 'Hazri', icon: 'fact_check', roles: ['admin', 'teacher'] },
   { to: '/absent-follow-up', label: 'Ghair Hazir Rabta', icon: 'phone_in_talk', roles: ['admin', 'teacher'] },
