@@ -71,7 +71,7 @@ Deno.serve(async (req: Request) => {
     .eq("id", created.user.id);
 
   if (roleError) {
-    await admin.auth.admin.deleteUser(invite.user.id);
+    await admin.auth.admin.deleteUser(created.user.id);
     return jsonResponse({ error: "Could not finish administrator setup. Please contact support." }, 500);
   }
 
