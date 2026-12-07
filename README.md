@@ -38,11 +38,22 @@ The bootstrap function is intentionally deployed with JWT verification disabled 
 4. If this is an **existing** Supabase project, run both migration files in the SQL Editor, in filename order:
    - `supabase/migrations/202612060001_prevent_self_role_escalation.sql` — prevents a new user from choosing their own role through signup metadata.
    - `supabase/migrations/202612060002_teacher_rls_scope.sql` — restricts teachers to their assigned classes, students, timetable, attendance, and student photos.
-5. Deploy the staff invitation Edge Function (required for Settings > Users & Roles > Invite User):
+5. Apply the remaining migrations in filename order, including `202612070001_harden_function_privileges.sql` and `202612070002_initial_admin_setup.sql`.
+6. Create a one-time setup code in the SQL Editor using:
+   ```sql
+   with generated as (select gen_random_uuid()::text || '-' || gen_random_uuid()::text as token), stored as (
+     insert into public.initial_admin_setup_tokens (id, token_hash)
+     select true, md5(token) from generated
+     on conflict (id) do update set token_hash = excluded.token_hash, consumed_at = null
+   ) select token from generated;
+   ```
+   Keep the returned code private and give it only to the first administrator.
+7. Deploy the staff invitation Edge Function (required for Settings > Users & Roles > Invite User):
    ```bash
    supabase login
    supabase link --project-ref YOUR_PROJECT_REF
    supabase functions deploy invite-user
+   supabase functions deploy bootstrap-admin
    ```
    The function verifies the caller's active Admin profile before using the server-side service role key. Keep `SUPABASE_SERVICE_ROLE_KEY` on the Supabase server only; never add it to Cloudflare or any `VITE_*` variable.
 
