@@ -23,7 +23,7 @@ Never place a Supabase `service_role` key or secret key in the frontend.
 
 ## Initial Admin Setup
 
-After deployment, open `/setup` on the app, enter your name, email, and the one-time setup code supplied by the project owner. The server-side `bootstrap-admin` Edge Function consumes the code once, sends an admin invitation, and assigns the admin role. The code is never stored in frontend source. After accepting the invitation, set a password and sign in at `/login`.
+After deployment, open `/setup` on the app, enter your name, email, a strong password, and the one-time setup code supplied by the project owner. The server-side `bootstrap-admin` Edge Function validates and consumes the code once, creates the first administrator account, and assigns the admin role. The code is never stored in frontend source. Sign in at `/login` with the same email and password.
 
 The bootstrap function is intentionally deployed with JWT verification disabled because no user session exists yet; it validates a high-entropy, single-use code on the server before creating the first admin. All later staff invitations require an authenticated active admin through `invite-user`.
 
