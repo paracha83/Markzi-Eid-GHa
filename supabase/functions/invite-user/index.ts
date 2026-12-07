@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: inviteData, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(
     email,
-    { data: { full_name: fullName } },
+    { data: { full_name: fullName }, redirectTo: "https://markzi-eid-gha.hassanparacha984.workers.dev/login" },
   );
 
   if (inviteError || !inviteData.user) {
