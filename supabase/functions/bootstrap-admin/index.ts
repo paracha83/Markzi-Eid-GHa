@@ -21,12 +21,13 @@ Deno.serve(async (req: Request) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return jsonResponse({ error: "Server configuration is incomplete" }, 500);
 
-  let body: { token?: unknown; full_name?: unknown; email?: unknown };
+  let body: { token?: unknown; full_name?: unknown; email?: unknown; password?: unknown };
   try { body = await req.json(); } catch { return jsonResponse({ error: "Invalid JSON body" }, 400); }
 
   const token = typeof body.token === "string" ? body.token.trim() : "";
   const fullName = typeof body.full_name === "string" ? body.full_name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = typeof body.password === "string" ? body.password : "";
 
   if (token.length < 60 || token.length > 200) return jsonResponse({ error: "Setup code is invalid" }, 400);
   if (!fullName || fullName.length > 120) return jsonResponse({ error: "A valid full name is required" }, 400);
@@ -42,31 +43,37 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Setup code invalid, expired, or already used." }, 403);
   }
 
-  const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(
+  if (password.length < 10 || password.length > 128) {
+    return jsonResponse({ error: "Password kam az kam 10 characters ka hona chahiye" }, 400);
+  }
+
+  const { data: created, error: createError } = await admin.auth.admin.createUser({
     email,
-    { data: { full_name: fullName }, redirectTo: "https://markzi-eid-gha.hassanparacha984.workers.dev/login" },
-  );
-  if (inviteError || !invite.user) {
-    return jsonResponse({ error: inviteError?.message || "Admin invitation could not be created" }, 400);
+    password,
+    email_confirm: true,
+    user_metadata: { full_name: fullName },
+  });
+  if (createError || !created.user) {
+    return jsonResponse({ error: createError?.message || "Admin account create nahi ho saka" }, 400);
   }
 
   const { data: consumed, error: tokenError } = await admin.rpc("consume_initial_admin_setup_token", {
     p_token: token,
   });
   if (tokenError || consumed !== true) {
-    await admin.auth.admin.deleteUser(invite.user.id);
+    await admin.auth.admin.deleteUser(created.user.id);
     return jsonResponse({ error: "Setup code invalid, expired, or already used. No admin account was created." }, 403);
   }
 
   const { error: roleError } = await admin
     .from("profiles")
     .update({ full_name: fullName, role: "admin", is_active: true })
-    .eq("id", invite.user.id);
+    .eq("id", created.user.id);
 
   if (roleError) {
     await admin.auth.admin.deleteUser(invite.user.id);
     return jsonResponse({ error: "Could not finish administrator setup. Please contact support." }, 500);
   }
 
-  return jsonResponse({ message: "Admin invitation sent. Open the email from Supabase to set your password, then log in." }, 201);
+  return jsonResponse({ message: "Initial administrator account create ho gaya. Ab isi email aur password se login karein." }, 201);
 });
