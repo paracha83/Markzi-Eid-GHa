@@ -765,3 +765,19 @@ as $$
 $$;
 revoke all on function public.is_valid_initial_admin_setup_token(text) from public, anon, authenticated;
 grant execute on function public.is_valid_initial_admin_setup_token(text) to service_role;
+
+
+-- 10. Foreign-key indexes for join and cascade performance
+create index if not exists idx_absence_contacts_contacted_by on public.absence_contacts (contacted_by);
+create index if not exists idx_absence_contacts_student_id on public.absence_contacts (student_id);
+create index if not exists idx_announcements_created_by on public.announcements (created_by);
+create index if not exists idx_attendance_marked_by on public.attendance (marked_by);
+create index if not exists idx_classes_teacher_id on public.classes (teacher_id);
+create index if not exists idx_donations_created_by on public.donations (created_by);
+create index if not exists idx_exam_results_student_id on public.exam_results (student_id);
+create index if not exists idx_exams_class_id on public.exams (class_id);
+create index if not exists idx_expenses_created_by on public.expenses (created_by);
+create index if not exists idx_fee_payments_received_by on public.fee_payments (received_by);
+create index if not exists idx_sabaq_records_recorded_by on public.sabaq_records (recorded_by);
+create index if not exists idx_teachers_profile_id on public.teachers (profile_id);
+create index if not exists idx_timetable_entries_teacher_id on public.timetable_entries (teacher_id);
