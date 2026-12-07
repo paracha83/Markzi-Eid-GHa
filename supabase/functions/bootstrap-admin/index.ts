@@ -35,6 +35,13 @@ Deno.serve(async (req: Request) => {
   }
 
   const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data: validToken, error: validationError } = await admin.rpc("is_valid_initial_admin_setup_token", {
+    p_token: token,
+  });
+  if (validationError || validToken !== true) {
+    return jsonResponse({ error: "Setup code invalid, expired, or already used." }, 403);
+  }
+
   const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(
     email,
     { data: { full_name: fullName }, redirectTo: "https://markzi-eid-gha.hassanparacha984.workers.dev/login" },
