@@ -37,7 +37,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: invite, error: inviteError } = await admin.auth.admin.inviteUserByEmail(
     email,
-    { data: { full_name: fullName } },
+    { data: { full_name: fullName }, redirectTo: "https://markzi-eid-gha.hassanparacha984.workers.dev/login" },
   );
   if (inviteError || !invite.user) {
     return jsonResponse({ error: inviteError?.message || "Admin invitation could not be created" }, 400);
