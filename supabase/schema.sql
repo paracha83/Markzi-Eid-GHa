@@ -781,3 +781,12 @@ create index if not exists idx_fee_payments_received_by on public.fee_payments (
 create index if not exists idx_sabaq_records_recorded_by on public.sabaq_records (recorded_by);
 create index if not exists idx_teachers_profile_id on public.teachers (profile_id);
 create index if not exists idx_timetable_entries_teacher_id on public.timetable_entries (teacher_id);
+
+
+-- Only the Edge Function's service role may manage one-time setup codes
+create policy "initial_admin_setup_service_role_only"
+on public.initial_admin_setup_tokens
+for all
+to service_role
+using (true)
+with check (true);
