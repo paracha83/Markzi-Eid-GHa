@@ -7,6 +7,7 @@ export function InitialAdminSetupPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [token, setToken] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -23,7 +24,7 @@ export function InitialAdminSetupPage() {
     setBusy(true);
     try {
       const { data, error: invokeError } = await supabase.functions.invoke('bootstrap-admin', {
-        body: { full_name: fullName.trim(), email: email.trim(), token: token.trim() },
+        body: { full_name: fullName.trim(), email: email.trim(), token: token.trim(), password },
       });
       if (invokeError) throw new Error(invokeError.message || 'Admin setup request fail ho gayi.');
       if (data?.error) throw new Error(data.error);
@@ -31,6 +32,7 @@ export function InitialAdminSetupPage() {
       setFullName('');
       setEmail('');
       setToken('');
+      setPassword('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Admin setup complete nahi ho saka.');
     } finally {
@@ -62,6 +64,10 @@ export function InitialAdminSetupPage() {
             <input required type="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="min-h-[46px] px-gutter-md rounded-md bg-surface border border-outline text-on-surface" />
           </label>
           <label className="flex flex-col gap-1">
+            <span className="font-label text-label-sm text-on-surface">Password (kam az kam 10 characters)</span>
+            <input required type="password" minLength={10} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" className="min-h-[46px] px-gutter-md rounded-md bg-surface border border-outline text-on-surface" />
+          </label>
+          <label className="flex flex-col gap-1">
             <span className="font-label text-label-sm text-on-surface">One-time setup code</span>
             <input required value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" spellCheck={false} className="min-h-[46px] px-gutter-md rounded-md bg-surface border border-outline text-on-surface font-mono text-body-sm" />
           </label>
@@ -70,7 +76,7 @@ export function InitialAdminSetupPage() {
           </button>
         </form>
 
-        <p className="text-body-xs text-on-surface-variant text-center">Invitation aapke email par aayegi. Email link se password set karke login karein.</p>
+        <p className="text-body-xs text-on-surface-variant text-center">Account isi waqt create ho jayega. Apne email aur banaye hue password se login karein.</p>
         <Link to="/login" className="text-center text-primary-ink font-label text-label-md hover:underline">Login page par wapas jayein</Link>
       </section>
     </main>
