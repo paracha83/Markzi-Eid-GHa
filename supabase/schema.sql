@@ -364,7 +364,8 @@ $$;
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
-as $$
+set search_path = public
+as $
 begin
   new.updated_at = now();
   return new;
@@ -695,3 +696,23 @@ insert into public.classes (name) values
   ('Nazira'),
   ('Dars-e-Nizami')
 on conflict (name) do nothing;
+
+
+-- 8. Restrict direct RPC execution of trigger-only and privileged functions
+-- Harden callable function privileges and pin the trigger function search_path.
+alter function public.set_updated_at() set search_path = public;
+
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.set_updated_at() from public, anon, authenticated;
+
+revoke execute on function public.current_user_role() from public, anon;
+grant execute on function public.current_user_role() to authenticated;
+
+revoke execute on function public.teacher_class_ids() from public, anon;
+grant execute on function public.teacher_class_ids() to authenticated;
+
+revoke execute on function public.next_admission_no() from public, anon;
+grant execute on function public.next_admission_no() to authenticated;
+
+revoke execute on function public.next_receipt_no(text) from public, anon;
+grant execute on function public.next_receipt_no(text) to authenticated;
