@@ -57,6 +57,7 @@ export function WelcomePage() {
               arrow_forward
             </span>
           </Link>
+          <Link to="/setup" className="text-accent-container hover:underline font-label text-label-sm">Pehla Admin Account Banayein</Link>
           <PWAInstallButton variant="welcome" />
         </div>
       </main>
